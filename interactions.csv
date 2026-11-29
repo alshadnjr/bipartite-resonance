@@ -1,0 +1,14 @@
+User_ID,Item_ID,Interaction
+U01,Song_A,Listen
+U01,Song_B,Like
+U02,Song_A,Listen
+U02,Song_B,Like
+U02,Song_C,Listen
+U03,Song_B,Like
+U03,Song_D,Listen
+U04,Song_A,Listen
+U04,Song_C,Like
+U04,Song_D,Listen
+U05,Song_B,Listen
+U05,Song_C,Like
+U05,Song_E,Listen
