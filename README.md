@@ -1,4 +1,4 @@
-# MelodyMap — Graph-Based Music Recommendation System
+# Bipartite Resonance — Graph-Based Music Recommendation System
 
 ## Project Description
 This project recommends items to users based on their interactions with similar users using a bipartite graph.
@@ -20,7 +20,7 @@ This project recommends items to users based on their interactions with similar 
 ## File Layout
 
 ```text
-melodymap-repo/
+bipartite-resonance/
 ├─ .gitignore
 ├─ README.md
 ├─ app.py
