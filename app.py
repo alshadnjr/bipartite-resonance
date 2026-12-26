@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import networkx as nx
 import matplotlib.pyplot as plt
+import textwrap
 from pathlib import Path
 from recommender import (
     INTERACTION_WEIGHTS,
@@ -122,7 +123,7 @@ st.sidebar.caption("Built using Python • Streamlit • NetworkX")
 
 if page == "Home":
 
-    st.markdown("""
+    st.markdown(textwrap.dedent("""\
     <div style="
         background: linear-gradient(120deg, #F8DDEB, #E8DDF8);
         padding: 45px;
@@ -135,13 +136,11 @@ if page == "Home":
             font-weight: 700;
             letter-spacing: 3px;
         ">YOUR MUSIC. YOUR CONNECTIONS.</p>
-
         <h1 style="
             color: #382B45;
             font-size: 43px;
             margin-bottom: 10px;
         ">Discover music beyond the ordinary.</h1>
-
         <p style="
             color: #66556F;
             font-size: 17px;
@@ -149,8 +148,7 @@ if page == "Home":
             Find your next favourite through shared interests,
             meaningful connections and the power of networks.
         </p>
-    </div>
-    """, unsafe_allow_html=True)
+    </div>"""), unsafe_allow_html=True)
 
     st.subheader("Your network at a glance")
 
@@ -252,7 +250,7 @@ elif page == "Discover":
         for index, item in enumerate(sorted(user_items)):
             with history_cols[index % len(history_cols)]:
                 st.markdown(
-                    f"""
+                    textwrap.dedent(f"""\
                     <div style="
                         background: linear-gradient(135deg,#F8E5F0,#EEE7FA);
                         padding: 18px;
@@ -262,8 +260,7 @@ elif page == "Discover":
                     ">
                         <div style="font-size:25px;">🎵</div>
                         <b>{item}</b>
-                    </div>
-                    """,
+                    </div>"""),
                     unsafe_allow_html=True
                 )
 
@@ -731,7 +728,7 @@ elif page == "Analytics":
 st.markdown("---")
 
 st.markdown(
-    """
+    textwrap.dedent("""\
     <div style="
         text-align:center;
         color:#897C91;
@@ -739,7 +736,6 @@ st.markdown(
         font-size:13px;
     ">
         MelodyMap · Graph-Based Recommendation System Using User-Item Networks
-    </div>
-    """,
+    </div>"""),
     unsafe_allow_html=True
 )
