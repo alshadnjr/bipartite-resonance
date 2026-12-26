@@ -3,8 +3,12 @@ import streamlit as st
 import pandas as pd
 import networkx as nx
 import matplotlib.pyplot as plt
-from collections import Counter
 from pathlib import Path
+from recommender import (
+    INTERACTION_WEIGHTS,
+    build_graph,
+    get_recommendations as compute_recommendations,
+)
 
 # --------------------------------------------------
 # 1. PAGE CONFIGURATION
@@ -59,100 +63,14 @@ except Exception as error:
     st.error(f"Could not load the dataset: {error}")
     st.stop()
 
-users = sorted(df["User_ID"].unique())
-items = sorted(df["Item_ID"].unique())
-
-@st.cache_data
-def get_user_items_map(data):
-    return data.groupby("User_ID")["Item_ID"].apply(set).to_dict()
-
-user_items_map = get_user_items_map(df)
-INTERACTION_WEIGHTS = {"Like": 2.0, "Listen": 1.0}
-
-# --------------------------------------------------
-# 4. BUILD USER-ITEM BIPARTITE GRAPH
-# --------------------------------------------------
-
-G = nx.Graph()
-
-for user in users:
-    G.add_node(user, node_type="user")
-
-for item in items:
-    G.add_node(item, node_type="item")
-
-for _, row in df.iterrows():
-    G.add_edge(
-        row["User_ID"],
-        row["Item_ID"],
-        interaction=row["Interaction"]
-    )
+users, items, user_items_map, G = build_graph(df)
 
 # --------------------------------------------------
 # 5. RECOMMENDATION FUNCTION
 # --------------------------------------------------
 
 def get_recommendations(selected_user):
-
-    user_items = user_items_map.get(selected_user, set())
-
-    similar_users = []
-
-    for other_user in users:
-        if other_user == selected_user:
-            continue
-
-        other_items = user_items_map.get(other_user, set())
-
-        common_items = user_items.intersection(other_items)
-
-        if common_items:
-            union_items = user_items.union(other_items)
-            jaccard = len(common_items) / len(union_items) if union_items else 0.0
-
-            similar_users.append({
-                "User": other_user,
-                "Common Items": len(common_items),
-                "Shared Items": sorted(common_items),
-                "_similarity": jaccard
-            })
-
-    similar_users.sort(
-        key=lambda x: (x["Common Items"], x["_similarity"]),
-        reverse=True
-    )
-
-    recommendation_scores = Counter()
-
-    for similar_user in similar_users:
-        other_user = similar_user["User"]
-        other_items = user_items_map.get(other_user, set())
-        new_items = other_items - user_items
-        similarity = similar_user["_similarity"]
-
-        for item in new_items:
-            interaction_type = G[other_user][item].get("interaction", "Listen")
-            weight = INTERACTION_WEIGHTS.get(interaction_type, 1.0)
-            recommendation_scores[item] += similarity * weight
-
-    recommendations = [
-        {
-            "Item": item,
-            "Score": round(score, 2)
-        }
-        for item, score in recommendation_scores.most_common()
-    ]
-
-    clean_similar_users = [
-        {
-            "User": u["User"],
-            "Common Items": u["Common Items"],
-            "Shared Items": u["Shared Items"]
-        }
-        for u in similar_users
-    ]
-
-    return user_items, clean_similar_users, recommendations
+    return compute_recommendations(selected_user, users, user_items_map, G, INTERACTION_WEIGHTS)
 
 
 # --------------------------------------------------
