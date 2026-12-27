@@ -22,7 +22,7 @@ def test_reasons_add_up_to_the_score_for_every_user(sample):
         _, _, recommendations = get_recommendations(user, users, user_items_map, graph)
         for rec in recommendations:
             reasons = explain_recommendation(user, rec["Item"], user_items_map, graph)
-            assert sum(r["Contribution"] for r in reasons) == pytest.approx(rec["Score"], abs=0.005)
+            assert sum(r["Contribution"] for r in reasons) == pytest.approx(rec["Score"], abs=0.0001)
             checked += 1
     assert checked > 5
 

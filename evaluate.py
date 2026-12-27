@@ -144,7 +144,7 @@ def main():
     if args.tune:
         train, hidden = split(df, TUNING_SEED)
         size = train["Item_ID"].nunique()
-        rows = {f"focus = {f}": summarize(melodymap(train, f), hidden, size, args.k) for f in (1, 1.5, 2, 3, 4)}
+        rows = {f"focus = {f}": summarize(melodymap(train, f), hidden, size, args.k) for f in (1, 2, 3, 4)}
     else:
         rows = average([run(df, seed, args.k) for seed in FINAL_SEEDS])
 

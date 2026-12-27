@@ -22,6 +22,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Compare settings on the tuning split
+        if: github.event_name == 'workflow_dispatch'
         run: python evaluate.py --tune | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Final results on separate splits

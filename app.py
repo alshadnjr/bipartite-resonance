@@ -356,9 +356,9 @@ elif page == "Discover":
         )
 
         st.write(
-            "Each similar user adds to an item's score. They add more when "
-            "their songs overlap more with yours, and twice as much for a "
-            "like as for a listen."
+            "Each similar user adds to an item's score: their similarity to you "
+            "cubed, doubled if they liked the item. Cubing means close matches "
+            "count far more than loose ones."
         )
 
         st.write("### Similar users")

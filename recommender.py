@@ -4,7 +4,8 @@ import networkx as nx
 import pandas as pd
 
 INTERACTION_WEIGHTS = {"Like": 2.0, "Listen": 1.0}
-DEFAULT_FOCUS = 1.0
+# Chosen with `python evaluate.py --tune`: most of the gain over 1, little more beyond 3
+DEFAULT_FOCUS = 3.0
 
 
 def build_graph(df: pd.DataFrame):
@@ -80,7 +81,7 @@ def get_recommendations(selected_user, users, user_items_map, graph, weights=Non
     return (
         user_items,
         [entry[3] for entry in similar_users],
-        [{"Item": item, "Score": round(score, 2)} for item, score in ranked],
+        [{"Item": item, "Score": round(score, 4)} for item, score in ranked],
     )
 
 
