@@ -21,11 +21,6 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Diagnose certificate
-        run: |
-          openssl s_client -connect files.grouplens.org:443 -servername files.grouplens.org -showcerts </dev/null 2>&1 | grep -E "^ *[0-9]+ s:|i:|v:Not|Verify|verify" || true
-          echo | openssl s_client -connect files.grouplens.org:443 -servername files.grouplens.org 2>/dev/null | openssl x509 -noout -issuer -dates -ext authorityInfoAccess || true
-
       - name: Compare settings on the tuning split
         run: python evaluate.py --tune | tee -a "$GITHUB_STEP_SUMMARY"
 

@@ -12,10 +12,12 @@ import io
 import json
 import math
 import random
+import ssl
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import certifi
 import pandas as pd
 
 from recommender import DEFAULT_FOCUS, build_graph, get_recommendations
@@ -30,7 +32,9 @@ FINAL_SEEDS = (42, 43, 44)
 
 def download_lastfm(path=DATA_PATH):
     if not path.exists():
-        with urllib.request.urlopen(DATA_URL, timeout=60) as response:
+        # Some systems do not list this host's certificate authority; Mozilla's list does
+        context = ssl.create_default_context(cafile=certifi.where())
+        with urllib.request.urlopen(DATA_URL, timeout=60, context=context) as response:
             archive = zipfile.ZipFile(io.BytesIO(response.read()))
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(archive.read("user_artists.dat"))
