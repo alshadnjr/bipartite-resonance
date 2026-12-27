@@ -8,6 +8,8 @@ from pathlib import Path
 from recommender import (
     INTERACTION_WEIGHTS,
     build_graph,
+    describe_reasons,
+    explain_recommendation,
     get_recommendations as compute_recommendations,
 )
 
@@ -301,20 +303,33 @@ elif page == "Discover":
 
                 with col1:
                     st.markdown(f"### 🎧 {item}")
-                    st.caption(
-                        "Recommended through similar users in your network"
+                    reasons = explain_recommendation(
+                        selected_user, item, user_items_map, G, INTERACTION_WEIGHTS
                     )
+                    st.write(describe_reasons(reasons))
 
                 with col2:
-                    st.metric("Score", score)
+                    st.metric("Match score", f"{score:.2f}")
 
                 max_score = max([r["Score"] for r in recommendations] or [1])
                 progress_val = min(1.0, max(0.0, float(score / max_score))) if max_score > 0 else 0.0
                 st.progress(progress_val)
 
-                st.caption(
-                    f"{score} similar user connection(s) support this recommendation."
-                )
+                with st.expander(f"Why {item}?"):
+                    st.dataframe(
+                        pd.DataFrame([
+                            {
+                                "Similar user": r["User"],
+                                "Songs you share": ", ".join(map(str, r["Shared Items"])),
+                                "Similarity": f"{r['Similarity']:.0%}",
+                                "They": "Liked it" if r["Interaction"] == "Like" else "Listened to it",
+                                "Adds to score": f"{r['Contribution']:.2f}",
+                            }
+                            for r in reasons
+                        ]),
+                        use_container_width=True,
+                        hide_index=True
+                    )
 
     else:
         if len(user_items) >= len(items):
@@ -341,8 +356,9 @@ elif page == "Discover":
         )
 
         st.write(
-            "The recommendation score is the number of similar users "
-            "who interacted with each new item."
+            "Each similar user adds to an item's score: their similarity to you "
+            "cubed, doubled if they liked the item. Cubing means close matches "
+            "count far more than loose ones."
         )
 
         st.write("### Similar users")
@@ -432,8 +448,8 @@ elif page == "User Insights":
         st.info("No recommendations available for this user.")
 
     st.caption(
-        "A higher recommendation score indicates that more similar "
-        "users interacted with the recommended item."
+        "A higher score means the item was played or liked by users "
+        "whose songs overlap more with this user's."
     )
 
 

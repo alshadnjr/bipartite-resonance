@@ -25,3 +25,31 @@ Branch: `chore/pro-readme`
 - **UI copy discrepancy:** Expander wording inside `app.py` describes scores as counts rather than weighted Jaccard similarity; left unchanged to avoid altering UI text without `DESIGN.md`.
 - **Docx report content:** `docs/Graph_Recommendation_Project_Report.docx` was preserved untouched and not re-audited.
 - **No dependency pin lockfile:** `requirements.txt` uses unpinned `pandas`, `networkx`, and `matplotlib`.
+
+---
+
+# Explanations and evaluation
+
+Branch: `feat/explain-and-evaluate`
+
+## Changes
+
+- `explain_recommendation()` lists the similar listeners behind each suggestion; contributions add up to the score.
+- `evaluate.py` measures Precision, Recall, NDCG, hit rate, and coverage on Last.fm data, against two baselines.
+- New `focus` setting. Precision@10 went from 0.132 to 0.166 on the final splits.
+
+## Bugs fixed
+
+- The app described scores as "similar user connection(s)" and "the number of similar users". They are weighted similarity.
+- A user and an item with the same ID became one graph node. This is now rejected with a clear error.
+
+## Checked
+
+- 23 tests pass. Evaluation run in GitHub Actions on the real dataset.
+- Demo re-recorded from the running app.
+
+## Unverified
+
+- The effect of the like weight, because the Last.fm data has no likes.
+- The tuning and final splits use the same listeners with different hidden artists, so results may be slightly optimistic for new listeners.
+- `docs/Graph_Recommendation_Project_Report.docx` still describes the earlier scoring formula and was not changed.

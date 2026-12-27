@@ -64,12 +64,12 @@ def test_like_weight_ranks_above_listen_weight():
         {"User_ID": "U02", "Item_ID": "Listened_Song", "Interaction": "Listen"},
     ])
     users, items, user_items_map, graph = build_graph(df)
-    _, _, recs = get_recommendations("U01", users, user_items_map, graph)
+    _, _, recs = get_recommendations("U01", users, user_items_map, graph, focus=1)
     assert len(recs) == 2
     assert recs[0]["Item"] == "Liked_Song"
     assert recs[1]["Item"] == "Listened_Song"
-    assert recs[0]["Score"] == 0.67
-    assert recs[1]["Score"] == 0.33
+    assert recs[0]["Score"] == 0.6667
+    assert recs[1]["Score"] == 0.3333
 
 
 def test_tie_breaking_is_deterministic_alphabetical():
