@@ -30,3 +30,12 @@ def test_discover_page_html_blocks_are_not_indented_code_blocks():
     at.sidebar.radio[0].set_value("Discover").run(timeout=15)
     assert not at.exception
     _assert_no_codeblock_html(at)
+
+
+def test_discover_page_gives_a_true_reason_for_each_recommendation():
+    at = AppTest.from_file(APP_PATH).run(timeout=15)
+    at.sidebar.radio[0].set_value("Discover").run(timeout=15)
+    text = " ".join(c.value for c in at.caption) + " ".join(m.value for m in at.markdown)
+    assert "also played" in text
+    assert "similar user connection(s)" not in text
+    assert "score is the number of similar users" not in text
