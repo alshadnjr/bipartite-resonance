@@ -1,0 +1,25 @@
+name: Evaluate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [recommender.py, evaluate.py, .github/workflows/evaluate.yml]
+
+jobs:
+  lastfm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compare settings on the tuning split
+        run: python evaluate.py --tune | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Final results on separate splits
+        run: python evaluate.py | tee -a "$GITHUB_STEP_SUMMARY"

@@ -30,7 +30,7 @@ def test_reasons_add_up_to_the_score_for_every_user(sample):
 def test_reasons_name_the_shared_songs_and_are_strongest_first(sample):
     _, _, user_items_map, graph = sample
     reasons = explain_recommendation("U01", "Song_C", user_items_map, graph)
-    assert [r["User"] for r in reasons] == ["U04", "U05", "U02"] or reasons[0]["Contribution"] >= reasons[-1]["Contribution"]
+    assert [r["User"] for r in reasons] == ["U02", "U04", "U05"]
     by_user = {r["User"]: r for r in reasons}
     assert by_user["U02"]["Shared Items"] == ["Song_A", "Song_B"]
     assert by_user["U02"]["Similarity"] == pytest.approx(2 / 3)
@@ -79,7 +79,7 @@ def test_focus_gives_close_neighbours_more_say():
         + [{"User_ID": "twin", "Item_ID": i, "Interaction": "Listen"} for i in ["a", "b", "c", "d", "close"]]
         + [
             {"User_ID": f"far{n}", "Item_ID": i, "Interaction": "Listen"}
-            for n in range(5) for i in ["a", "wide", f"x{n}", f"y{n}"]
+            for n in range(7) for i in ["a", "wide", f"x{n}", f"y{n}"]
         ]
     )
     users, _, user_items_map, graph = build_graph(df)
@@ -87,5 +87,5 @@ def test_focus_gives_close_neighbours_more_say():
     def top(focus):
         return get_recommendations("me", users, user_items_map, graph, focus=focus)[2][0]["Item"]
 
-    assert top(1) == "close" or top(1) == "wide"
+    assert top(1) == "wide"
     assert top(3) == "close"
